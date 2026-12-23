@@ -1,0 +1,135 @@
+
+{% load static %}
+
+<!-- Mobile Menu Overlay -->
+<div
+    class="home-drawer-overlay"
+    id="homeDrawerOverlay"
+    hidden
+></div>
+
+<!-- Mobile Sidebar -->
+<aside
+    class="home-mobile-drawer"
+    id="homeMobileDrawer"
+    aria-label="Mobile navigation"
+    aria-hidden="true"
+    inert
+>
+    <div class="home-drawer-header">
+        <a href="{% url 'home' %}" class="logo">JobVista</a>
+
+        <button
+            type="button"
+            class="home-drawer-close"
+            id="homeMenuClose"
+            aria-label="Close navigation menu"
+        >
+            &times;
+        </button>
+    </div>
+
+    <nav class="home-drawer-links">
+
+        <a href="{% url 'home' %}">
+            <span>⌂</span> Home
+        </a>
+
+        <a href="{% url 'job_list' %}">
+            <span>⌕</span> Find Jobs
+        </a>
+
+        <a href="{% url 'company_list' %}">
+            <span>▣</span> Companies
+        </a>
+
+        <a href="{% url 'career_advice' %}">
+            <span>✦</span> Career Advice
+        </a>
+
+        <a href="{% url 'about' %}">
+            <span>ⓘ</span> About
+        </a>
+
+        <a href="{% url 'contact' %}">
+            <span>✉</span> Contact
+        </a>
+
+        {% if user.is_authenticated %}
+            {% if user.user_roles.all %}
+                {% for user_role in user.user_roles.all %}
+                    {% if user_role.role == "Candidate" %}
+                        <a href="{% url 'saved_jobs' %}">
+                            <span>♡</span> Saved Jobs
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endif %}
+
+    </nav>
+
+    <div class="home-drawer-actions">
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'role_redirect' %}" class="login">
+                My Dashboard
+            </a>
+
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="login">Login</a>
+
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+
+        {% endif %}
+    </div>
+</aside>
+
+<script>
+(function () {
+    const toggle = document.getElementById("homeMenuToggle");
+    const drawer = document.getElementById("homeMobileDrawer");
+    const overlay = document.getElementById("homeDrawerOverlay");
+    const closeButton = document.getElementById("homeMenuClose");
+
+    if (!toggle || !drawer || !overlay || !closeButton) return;
+
+    function openMenu() {
+        drawer.classList.add("is-open");
+        overlay.hidden = false;
+        drawer.setAttribute("aria-hidden", "false");
+        drawer.removeAttribute("inert");
+        toggle.setAttribute("aria-expanded", "true");
+        document.body.classList.add("home-menu-open");
+    }
+
+    function closeMenu() {
+        drawer.classList.remove("is-open");
+        overlay.hidden = true;
+        drawer.setAttribute("aria-hidden", "true");
+        drawer.setAttribute("inert", "");
+        toggle.setAttribute("aria-expanded", "false");
+        document.body.classList.remove("home-menu-open");
+    }
+
+    toggle.addEventListener("click", openMenu);
+    closeButton.addEventListener("click", closeMenu);
+    overlay.addEventListener("click", closeMenu);
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeMenu();
+    });
+
+    drawer.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", closeMenu);
+    });
+})();
+</script>

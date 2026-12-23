@@ -1,0 +1,159 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Advice | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="site-body">
+
+<header class="navbar" role="banner">
+
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    {% include 'mobile_menu_button.html' %}
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}" class="active" aria-current="page">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+
+</header>
+
+{% include 'mobile_menu.html' %}
+
+<main class="career-advice-main">
+
+    <section class="career-advice-heading">
+        <h1>Career Advice</h1>
+        <p>Guidance to help you build a successful career.</p>
+    </section>
+
+    <section class="career-advice-grid" aria-label="Career Advice Topics">
+
+        <article class="career-advice-card">
+            <h2>Resume Building</h2>
+            <p>
+                Create a professional resume that highlights your skills,
+                education, experience and achievements.
+            </p>
+            <ul>
+                <li>Keep your resume clear and professional.</li>
+                <li>Highlight relevant skills.</li>
+                <li>Use job-specific keywords.</li>
+                <li>Keep your information updated.</li>
+            </ul>
+        </article>
+
+        <article class="career-advice-card">
+            <h2>Interview Preparation</h2>
+            <p>
+                Prepare confidently for interviews and improve your
+                communication and problem-solving skills.
+            </p>
+            <ul>
+                <li>Research the company.</li>
+                <li>Practice common interview questions.</li>
+                <li>Prepare your introduction.</li>
+                <li>Be confident and professional.</li>
+            </ul>
+        </article>
+
+        <article class="career-advice-card">
+            <h2>Skill Development</h2>
+            <p>
+                Develop industry-relevant skills to improve your
+                career opportunities.
+            </p>
+            <ul>
+                <li>Learn practical technical skills.</li>
+                <li>Improve communication.</li>
+                <li>Build projects.</li>
+                <li>Learn continuously.</li>
+            </ul>
+        </article>
+
+        <article class="career-advice-card">
+            <h2>Career Planning</h2>
+            <p>
+                Create a career roadmap and identify the skills and
+                qualifications needed for your desired role.
+            </p>
+            <ul>
+                <li>Set realistic career goals.</li>
+                <li>Identify your strengths.</li>
+                <li>Explore career opportunities.</li>
+                <li>Track your progress.</li>
+            </ul>
+        </article>
+
+        <article class="career-advice-card">
+            <h2>Job Search Tips</h2>
+            <p>
+                Find better job opportunities with an effective
+                job search strategy.
+            </p>
+            <ul>
+                <li>Apply for relevant jobs.</li>
+                <li>Keep your profile updated.</li>
+                <li>Customize your resume.</li>
+                <li>Follow up professionally.</li>
+            </ul>
+        </article>
+
+        <article class="career-advice-card">
+            <h2>Professional Growth</h2>
+            <p>
+                Grow professionally by improving your knowledge,
+                experience and workplace skills.
+            </p>
+            <ul>
+                <li>Learn from experienced professionals.</li>
+                <li>Improve teamwork.</li>
+                <li>Take responsibility.</li>
+                <li>Build professional connections.</li>
+            </ul>
+        </article>
+
+    </section>
+
+    <section class="career-advice-cta">
+        <h2>Ready to Find Your Next Opportunity?</h2>
+        <p>Explore jobs and take the next step in your career.</p>
+        <a href="{% url 'job_list' %}" class="signup career-explore-button">
+            Explore Jobs
+        </a>
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

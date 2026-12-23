@@ -1,0 +1,285 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | JobVista</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="candidate-profile-page site-body">
+
+<header class="navbar" role="banner">
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="profile-main">
+
+    <section class="profile-page-heading">
+        <div>
+            <span class="profile-eyebrow">CANDIDATE ACCOUNT</span>
+            <h1>My Profile</h1>
+            <p>Manage your personal information and career details.</p>
+        </div>
+
+        <div class="profile-user-summary">
+            <div class="profile-avatar" aria-hidden="true">
+                {{ user.username|first|upper|default:"U" }}
+            </div>
+            <div>
+                <h3>{{ user.get_full_name|default:user.username|default:"Candidate" }}</h3>
+                <p>{{ user.email|default:"No email provided" }}</p>
+            </div>
+        </div>
+    </section>
+
+    {% if messages %}
+        <div class="profile-notifications" role="status">
+            {% for message in messages %}
+                <div class="profile-notification profile-notification-{{ message.tags }}">
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="profile-layout">
+
+        <aside class="profile-sidebar" aria-label="Profile Summary">
+
+            <div class="profile-sidebar-card">
+
+                <div class="profile-sidebar-title">
+                    <span class="profile-sidebar-icon" aria-hidden="true">👤</span>
+                    <div>
+                        <h3>Candidate Profile</h3>
+                        <p>Your professional identity</p>
+                    </div>
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <div class="profile-completion">
+
+                    <div class="completion-header">
+                        <h3>Profile Completion</h3>
+                        <strong>{{ profile_completion|default:0 }}%</strong>
+                    </div>
+
+                    <div class="completion-progress">
+                        <div class="completion-progress-fill"
+                             style="width: {{ profile_completion|default:0 }}%;">
+                        </div>
+                    </div>
+
+                    <p>{{ completed_fields|default:0 }} out of 5 sections completed.</p>
+
+                    {% if profile_completion == 100 %}
+                        <div class="profile-complete-label">
+                            ✓ Profile completed
+                        </div>
+                    {% else %}
+                        <div class="profile-incomplete-label">
+                            Complete your profile to improve your opportunities.
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <div class="profile-sidebar-info">
+                    <span>ACCOUNT EMAIL</span>
+                    <p>{{ user.email|default:"Not available" }}</p>
+                </div>
+
+                <div class="profile-sidebar-info">
+                    <span>ACCOUNT TYPE</span>
+                    <p>Job Seeker</p>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <section class="profile-content" aria-label="Edit Profile Form">
+
+            <div class="profile-form-card">
+
+                <div class="profile-section-heading">
+                    <div>
+                        <span class="profile-eyebrow">PERSONAL DETAILS</span>
+                        <h2>Professional Information</h2>
+                        <p>Keep your information updated for better job opportunities.</p>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" novalidate>
+
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="profile-error" role="alert">
+                            {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="profile-form">
+
+                        <div class="form-group">
+                            <label for="{{ form.phone.id_for_label }}">Phone Number</label>
+                            {{ form.phone }}
+
+                            {% for error in form.phone.errors %}
+                                <p class="profile-field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.education.id_for_label }}">Education</label>
+                            {{ form.education }}
+
+                            {% for error in form.education.errors %}
+                                <p class="profile-field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group profile-full-width">
+                            <label for="{{ form.skills.id_for_label }}">Skills</label>
+                            {{ form.skills }}
+
+                            {% for error in form.skills.errors %}
+                                <p class="profile-field-error">{{ error }}</p>
+                            {% endfor %}
+
+                            <small>Example: Python, Django, HTML, CSS, SQL</small>
+                        </div>
+
+                        <div class="form-group profile-full-width">
+                            <label for="{{ form.experience.id_for_label }}">Work Experience</label>
+                            {{ form.experience }}
+
+                            {% for error in form.experience.errors %}
+                                <p class="profile-field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                    <div class="profile-resume-section">
+
+                        <div class="profile-resume-heading">
+                            <div class="profile-resume-icon" aria-hidden="true">📄</div>
+                            <div>
+                                <h3>Resume / CV</h3>
+                                <p>Upload your latest resume in PDF format.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.resume.id_for_label }}">
+                                Upload Resume (PDF, Maximum 5 MB)
+                            </label>
+
+                            {{ form.resume }}
+
+                            {% for error in form.resume.errors %}
+                                <p class="profile-field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+
+                    {% if profile.resume %}
+    <div class="current-resume">
+
+        <div class="current-resume-info">
+            <span class="resume-file-icon">PDF</span>
+            <div>
+                <h4>Resume Uploaded</h4>
+                <p>Your current resume is available.</p>
+            </div>
+        </div>
+
+        <div class="resume-actions">
+
+            <a href="{% url 'candidate_resume' profile.id %}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="resume-view-button">
+                View Resume
+            </a>
+
+            <a href="{% url 'candidate_resume' profile.id %}"
+               class="resume-download-button">
+                Download
+            </a>
+
+        </div>
+
+    </div>
+{% endif %}
+
+                    </div>
+
+                    {% if form.errors %}
+                        <div class="profile-error" role="alert">
+                            Please correct the errors above.
+                        </div>
+                    {% endif %}
+
+                    <div class="profile-actions">
+                        <button type="submit" class="profile-save-button">
+                            Save Profile
+                        </button>
+
+                        <a href="{% url 'role_redirect' %}" class="profile-back-button">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

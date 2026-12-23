@@ -1,0 +1,237 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ job.title }} | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="site-body job-detail-body">
+
+<header class="navbar" role="banner">
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}" class="active" aria-current="page">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="detail-page">
+
+    <a href="{% url 'job_list' %}" class="back-link">
+        ← Back to Jobs
+    </a>
+
+    <section class="detail-hero" aria-label="Job Summary">
+
+        <div class="detail-hero-content">
+            <span class="detail-company">{{ job.company }}</span>
+
+            <h1>{{ job.title }}</h1>
+
+            <p class="detail-location-info">
+                {{ job.location }} |
+                {{ job.work_mode }} |
+                {{ job.job_type }}
+            </p>
+
+            <div class="detail-tags">
+                {% if job.experience %}<span>{{ job.experience }}</span>{% endif %}
+                {% if job.work_mode %}<span>{{ job.work_mode }}</span>{% endif %}
+                {% if job.job_type %}<span>{{ job.job_type }}</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="detail-salary">
+            <span>Salary Package</span>
+            <h2>{{ job.salary }}</h2>
+
+            {% if job.application_deadline %}
+                <div class="job-deadline-info">
+                    <strong>Last Date to Apply:</strong>
+                    {{ job.application_deadline|date:"d M Y" }}
+                </div>
+            {% else %}
+                <div class="job-deadline-info">
+                    <strong>Last Date to Apply:</strong>
+                    Not specified
+                </div>
+            {% endif %}
+
+            {% if can_apply %}
+                <a href="{% url 'apply_job' job.id %}" class="apply-button">
+                    Apply Now →
+                </a>
+            {% elif not job.is_application_open %}
+                <span class="application-closed">
+                    Application Closed
+                </span>
+            {% endif %}
+        </div>
+
+    </section>
+
+    <section class="detail-layout">
+
+        <div class="detail-main">
+
+            <div class="detail-card">
+                <h2>Job Description</h2>
+                <p>{{ job.description|linebreaks }}</p>
+            </div>
+
+            <div class="detail-card">
+                <h2>Responsibilities</h2>
+                <p>{{ job.responsibilities|linebreaks }}</p>
+            </div>
+
+            <div class="detail-card">
+                <h2>Required Skills</h2>
+                <div class="detail-tags">
+                    {% for skill in job.skills.splitlines %}
+                        {% if skill.strip %}
+                            <span>{{ skill.strip }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <h2>Qualifications</h2>
+                <p>{{ job.qualification|linebreaks }}</p>
+            </div>
+
+        </div>
+
+        <aside class="detail-sidebar" aria-label="Job Overview">
+
+            <div class="detail-card">
+                <h2>Job Overview</h2>
+
+                <p><strong>Company:</strong> {{ job.company }}</p>
+                <p><strong>Location:</strong> {{ job.location }}</p>
+                <p><strong>Experience:</strong> {{ job.experience }}</p>
+                <p><strong>Job Type:</strong> {{ job.job_type }}</p>
+                <p><strong>Work Mode:</strong> {{ job.work_mode }}</p>
+                <p><strong>Salary:</strong> {{ job.salary }}</p>
+
+                <p>
+                    <strong>Application Deadline:</strong>
+                    {% if job.application_deadline %}
+                        {{ job.application_deadline|date:"d M Y" }}
+                    {% else %}
+                        Not specified
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Application Status:</strong>
+                    {% if job.is_application_open %}
+                        <span class="application-open">Open</span>
+                    {% else %}
+                        <span class="application-closed">Closed</span>
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if can_apply %}
+                <div class="detail-card">
+                    <h2>Ready to Apply?</h2>
+
+                    <p>
+                        Take the next step in your career.
+                        Submit your application today.
+                    </p>
+
+                    <a href="{% url 'apply_job' job.id %}" class="apply-button">
+                        Apply for this Job →
+                    </a>
+                </div>
+
+            {% elif not job.is_application_open %}
+                <div class="detail-card">
+                    <h2>Application Closed</h2>
+
+                    <p>
+                        The application deadline for this job has passed
+                        or the recruiter has deactivated this job.
+                    </p>
+                </div>
+            {% endif %}
+
+        </aside>
+
+    </section>
+
+    <section class="similar-jobs" aria-label="Explore Other Jobs">
+
+        <h2>Explore Other Jobs</h2>
+
+        <div class="similar-grid">
+
+            {% for similar in similar_jobs %}
+
+                <a href="{% url 'job_detail' similar.id %}"
+                   class="similar-card">
+
+                    <h3>{{ similar.title }}</h3>
+                    <p>{{ similar.company }}</p>
+                    <p>{{ similar.location }}</p>
+                    <strong>{{ similar.salary }}</strong>
+
+                    {% if similar.application_deadline %}
+                        <p>
+                            <strong>Last Date:</strong>
+                            {{ similar.application_deadline|date:"d M Y" }}
+                        </p>
+                    {% endif %}
+
+                    {% if not similar.is_application_open %}
+                        <span class="application-closed">
+                            Application Closed
+                        </span>
+                    {% endif %}
+
+                </a>
+
+            {% empty %}
+
+                <p class="no-similar-jobs">No other jobs available.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

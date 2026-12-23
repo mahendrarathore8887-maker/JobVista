@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applications | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="site-body recruiter-applications-body">
+
+<header class="navbar" role="banner">
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'recruiter_dashboard' %}">Dashboard</a>
+        <a class="active" href="{% url 'recruiter_applications' %}" aria-current="page">Applications</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="{% url 'post_job' %}" class="signup">Post a Job</a>
+
+        {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="login logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="detail-page recruiter-applications-page">
+
+    <a href="{% url 'recruiter_dashboard' %}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <section class="detail-hero" aria-label="Applications Summary">
+        <div class="detail-hero-content">
+            <span class="detail-company">RECRUITER PANEL</span>
+            <h1>Job Applications</h1>
+            <p>Manage and review candidates who applied to your jobs.</p>
+        </div>
+
+        <div class="detail-salary">
+            <span>Total Applications</span>
+            <h2>{{ applications|length }}</h2>
+        </div>
+    </section>
+
+    {% if messages %}
+        <div class="form-messages" role="status">
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="detail-card recruiter-applications-list" aria-label="Candidate Applications">
+
+        <h2>Candidate Applications</h2>
+
+        {% for application in applications %}
+
+        <article class="job-card recruiter-application-card">
+
+            <div class="company-logo" aria-hidden="true">
+                {{ application.full_name|slice:":1"|upper|default:"A" }}
+            </div>
+
+            <div class="job-info">
+                <h3>{{ application.full_name|default:"Applicant" }}</h3>
+
+                <p>{{ application.email|default:"No email provided" }}</p>
+                <p>{{ application.phone|default:"No phone provided" }}</p>
+
+                <div class="job-tags">
+                    {% if application.applied_job %}
+                        <span>{{ application.applied_job.title }}</span>
+                        <span>{{ application.applied_job.company }}</span>
+                    {% else %}
+    <span>Previously Applied Job</span>
+    <span>Original Job ID: {{ application.legacy_job_id|default:"N/A" }}</span>
+{% endif %}
+                </div>
+
+                <div class="application-status-form-wrapper">
+
+                    <form method="post" class="application-status-form">
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="application_id"
+                               value="{{ application.id }}">
+
+                        <label for="status-{{ application.id }}">
+                            <strong>Application Status:</strong>
+                        </label>
+
+                        <select name="status"
+                                id="status-{{ application.id }}"
+                                class="application-status-select">
+
+                            <option value="Pending"
+                                {% if application.status == "Pending" %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="Shortlisted"
+                                {% if application.status == "Shortlisted" %}selected{% endif %}>
+                                Shortlisted
+                            </option>
+
+                            <option value="Rejected"
+                                {% if application.status == "Rejected" %}selected{% endif %}>
+                                Rejected
+                            </option>
+
+                            <option value="Selected"
+                                {% if application.status == "Selected" %}selected{% endif %}>
+                                Selected
+                            </option>
+
+                        </select>
+
+                        <button type="submit" class="apply-button">
+                            Update Status
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <p>
+                    Applied:
+                    {{ application.applied_at|date:"d M Y"|default:"N/A" }}
+                </p>
+
+                {% if application.resume %}
+    <a href="{% url 'application_resume' application.id %}"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="apply-button">
+        View Resume →
+    </a>
+{% endif %}
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="empty-jobs">
+            <h2>No Applications Yet</h2>
+            <p>Applications received for your jobs will appear here.</p>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

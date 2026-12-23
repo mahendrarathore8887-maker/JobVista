@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Profile | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="site-body company-profile-body">
+
+<header class="navbar" role="banner">
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'recruiter_dashboard' %}">Dashboard</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="candidate-profile-container company-profile-container">
+
+    <div class="candidate-profile-header company-profile-header">
+        <div>
+            <h1>Company Profile</h1>
+            <p>Build your company's professional presence on JobVista.</p>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div class="form-messages" role="status">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="candidate-profile-card company-profile-card" aria-label="Company Profile Form">
+
+        <form method="POST" enctype="multipart/form-data" class="company-profile-form" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if profile and profile.logo %}
+                <div class="current-company-logo">
+                    <p>Current Company Logo</p>
+                    <img src="{{ profile.logo.url }}"
+                         alt="{{ profile.company_name|default:'Company Logo' }}"
+                         class="company-profile-logo-preview">
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group company-profile-form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="company-profile-field-errors" role="alert">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-primary">
+                Save Company Profile
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

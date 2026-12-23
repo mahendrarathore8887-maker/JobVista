@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for {{ job.title }} | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="detail-page site-body">
+
+<header class="navbar" role="banner">
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="application-container">
+
+    <a href="{% url 'job_detail' job.id %}" class="back-link">
+        ← Back to Job Details
+    </a>
+
+    <section class="application-header">
+        <span>JOB APPLICATION</span>
+        <h1>Apply for {{ job.title }}</h1>
+        <p>{{ job.company }} · {{ job.location }}</p>
+    </section>
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          class="application-form"
+          novalidate>
+
+        {% csrf_token %}
+
+        {% if messages %}
+            <div class="form-messages" role="status">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if errors %}
+            <div class="form-errors" role="alert">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <h2>Personal Information</h2>
+
+        <div class="form-grid">
+
+            <div class="form-field">
+                <label for="id_full_name">Full Name *</label>
+                <input type="text"
+                       id="id_full_name"
+                       name="full_name"
+                       value="{{ full_name|default:user.get_full_name|default:'' }}"
+                       placeholder="Enter your full name"
+                       required>
+            </div>
+
+            <div class="form-field">
+                <label for="id_email">Email Address *</label>
+                <input type="email"
+                       id="id_email"
+                       name="email"
+                       value="{{ email|default:user.email|default:'' }}"
+                       placeholder="Enter your email"
+                       required>
+            </div>
+
+            <div class="form-field">
+                <label for="id_phone">Phone Number *</label>
+                <input type="tel"
+                       id="id_phone"
+                       name="phone"
+                       value="{{ phone|default:'' }}"
+                       placeholder="Enter your phone number"
+                       pattern="[0-9]{10,15}"
+                       required>
+            </div>
+
+        </div>
+
+        <div class="form-field">
+            <label for="id_resume">Upload Resume (PDF) *</label>
+            <input type="file"
+                   id="id_resume"
+                   name="resume"
+                   accept=".pdf,application/pdf"
+                   required>
+            <small>Upload your resume in PDF format.</small>
+        </div>
+
+        <div class="form-field">
+            <label for="id_cover_letter">Cover Letter</label>
+            <textarea id="id_cover_letter"
+                      name="cover_letter"
+                      rows="6"
+                      placeholder="Tell us why you are suitable for this job...">{{ cover_letter|default:'' }}</textarea>
+        </div>
+
+        <button type="submit" class="submit-application">
+            Submit Application →
+        </button>
+
+    </form>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

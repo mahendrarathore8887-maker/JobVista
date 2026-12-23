@@ -1,0 +1,89 @@
+```html
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="site-body verify-email-page">
+
+<main class="auth-container verify-email-container">
+    <section class="auth-card verify-email-card" aria-label="Email Verification Form">
+
+        <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+        <h1>Verify Your Email</h1>
+
+        <p>We have sent a verification OTP to:</p>
+
+        <p class="verification-email">
+            <strong>{{ email|default:"your email address" }}</strong>
+        </p>
+
+        <p>Enter your 6-digit OTP to complete registration.</p>
+
+        {% if messages %}
+            <div class="form-messages" role="status">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="verify-email-form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="otp">6-Digit OTP</label>
+
+                <input
+                    type="text"
+                    name="otp"
+                    id="otp"
+                    maxlength="6"
+                    minlength="6"
+                    pattern="[0-9]{6}"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    placeholder="Enter your OTP"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-primary auth-button">
+                Verify Email
+            </button>
+        </form>
+
+        <div class="auth-footer resend-otp-section">
+            <p>Didn't receive the OTP?</p>
+
+            <form method="POST" action="{% url 'resend_otp' %}" class="resend-otp-form">
+                {% csrf_token %}
+
+                <button type="submit" class="btn-primary">
+                    Resend OTP
+                </button>
+            </form>
+        </div>
+
+        <p class="auth-footer otp-expiry-note">
+            OTP expires in 5 minutes.
+        </p>
+
+        <a href="{% url 'signup' %}" class="back-home">
+            ← Back to Signup
+        </a>
+
+    </section>
+</main>
+
+</body>
+</html>
+```

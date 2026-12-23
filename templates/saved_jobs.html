@@ -1,0 +1,183 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Jobs | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="jobs-page site-body saved-jobs-body">
+
+<header class="navbar" role="banner">
+
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'saved_jobs' %}" class="active" aria-current="page">Saved Jobs</a>
+    </nav>
+
+    <div class="nav-actions">
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'role_redirect' %}" class="login">
+                My Dashboard
+            </a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+
+        {% endif %}
+
+    </div>
+
+</header>
+
+<main class="jobs-layout saved-jobs-layout">
+
+    <section class="job-results saved-jobs-results" aria-label="Saved Jobs">
+
+        <div class="jobs-header saved-jobs-header">
+
+            <div>
+                <span>YOUR COLLECTION</span>
+                <h1>Saved Jobs</h1>
+                <p>Jobs you saved for later</p>
+            </div>
+
+            <small>Home › Saved Jobs</small>
+
+        </div>
+
+        {% if messages %}
+            <div class="form-messages" role="status">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="results-count saved-jobs-count">
+
+            <strong>{{ saved_jobs|length }} Saved Jobs</strong>
+
+            <span>Your bookmarked opportunities</span>
+
+        </div>
+
+        <div class="job-list saved-job-list">
+
+            {% for saved in saved_jobs %}
+
+                <article class="job-card saved-job-card">
+
+                    <div class="company-logo" aria-hidden="true">
+                        {{ saved.job.company|slice:":1"|upper|default:"J" }}
+                    </div>
+
+                    <div class="job-info saved-job-info">
+
+                        <a href="{% url 'job_detail' saved.job.id %}"
+                           class="job-title-link">
+                            {{ saved.job.title }}
+                        </a>
+
+                        <p>
+                            {{ saved.job.company }} · {{ saved.job.location }}
+                        </p>
+
+                        <div class="job-tags">
+                            {% if saved.job.job_type %}<span>{{ saved.job.job_type }}</span>{% endif %}
+                            {% if saved.job.work_mode %}<span>{{ saved.job.work_mode }}</span>{% endif %}
+                            {% if saved.job.experience %}<span>{{ saved.job.experience }}</span>{% endif %}
+                        </div>
+
+                        <small>
+                            Saved on {{ saved.saved_at|date:"d M Y"|default:"N/A" }}
+                        </small>
+
+                    </div>
+
+                    <div class="job-action saved-job-actions">
+
+                        <strong>
+                            ₹{{ saved.job.salary }} / month
+                        </strong>
+
+                        <a href="{% url 'apply_job' saved.job.id %}"
+                           class="apply-button">
+                            Apply Now →
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'toggle_saved_job' saved.job.id %}"
+                              class="remove-saved-job-form">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="apply-button remove-saved-job-button">
+                                Remove Saved Job
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="empty-jobs saved-jobs-empty">
+
+                    <h2>No Saved Jobs Yet</h2>
+
+                    <p>
+                        You haven't saved any jobs yet.
+                        Explore jobs and save the ones you like.
+                    </p>
+
+                    <a href="{% url 'job_list' %}">
+                        Explore Jobs →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="saved-jobs-explore-more">
+
+            <a href="{% url 'job_list' %}" class="apply-button">
+                ← Explore More Jobs
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

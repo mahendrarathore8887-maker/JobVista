@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ company.company_name }} | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="site-body company-detail-body">
+
+<header class="navbar" role="banner">
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}" class="active" aria-current="page">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="candidate-profile-container company-detail-container">
+
+    <section class="candidate-profile-card company-detail-card" aria-label="Company Details">
+
+        <div class="company-detail-header">
+
+            {% if company.logo %}
+                <img src="{{ company.logo.url }}"
+                     alt="{{ company.company_name }}"
+                     class="company-detail-logo">
+            {% else %}
+                <div class="company-list-placeholder" aria-hidden="true">
+                    {{ company.company_name|first|upper|default:"C" }}
+                </div>
+            {% endif %}
+
+            <div class="company-detail-info">
+                <h1>{{ company.company_name }}</h1>
+
+                {% if company.tagline %}
+                    <p>{{ company.tagline }}</p>
+                {% endif %}
+
+                {% if company.industry %}
+                    <p><strong>Industry:</strong> {{ company.industry }}</p>
+                {% endif %}
+
+                {% if company.location %}
+                    <p><strong>Location:</strong> {{ company.location }}</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <hr>
+
+        <h2>About Company</h2>
+
+        {% if company.description %}
+            <p>{{ company.description|linebreaks }}</p>
+        {% else %}
+            <p>No company description available.</p>
+        {% endif %}
+
+        <div class="company-contact-details">
+
+            {% if company.website %}
+                <p>
+                    <strong>Website:</strong>
+                    <a href="{{ company.website }}" target="_blank" rel="noopener noreferrer">
+                        {{ company.website }}
+                    </a>
+                </p>
+            {% endif %}
+
+            {% if company.email %}
+                <p><strong>Email:</strong> {{ company.email }}</p>
+            {% endif %}
+
+            {% if company.phone %}
+                <p><strong>Phone:</strong> {{ company.phone }}</p>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <section class="company-jobs-section" aria-label="Available Jobs">
+
+        <h2>Available Jobs at {{ company.company_name }}</h2>
+
+        <div class="company-jobs-list">
+
+            {% for job in company_jobs %}
+
+                <article class="candidate-profile-card company-job-card">
+
+                    <h3>{{ job.title }}</h3>
+
+                    <p><strong>Location:</strong> {{ job.location }}</p>
+
+                    <p><strong>Salary:</strong> {{ job.salary }}</p>
+
+                    <p><strong>Experience:</strong> {{ job.experience }}</p>
+
+                    <p><strong>Job Type:</strong> {{ job.job_type }}</p>
+
+                    <p><strong>Work Mode:</strong> {{ job.work_mode }}</p>
+
+                    <div class="company-job-actions">
+                        <a href="{% url 'job_detail' job.id %}"
+                           class="btn-primary">
+                            View Job
+                        </a>
+
+                        <a href="{% url 'apply_job' job.id %}"
+                           class="btn-primary">
+                            Apply Now
+                        </a>
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="candidate-profile-card company-empty-jobs">
+                    <p>Currently, there are no active jobs at this company.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

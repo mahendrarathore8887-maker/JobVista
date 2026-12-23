@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="site-body signup-page">
+
+<main class="auth-container signup-container">
+    <section class="auth-card signup-card" aria-label="Create Account Form">
+
+        <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+        <h1>Create Account</h1>
+        <p>Join JobVista to find jobs or hire talent.</p>
+
+        {% if messages %}
+            <div class="form-messages" role="status">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if form.non_field_errors %}
+            <div class="error-message" role="alert">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="signup-form" novalidate>
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group signup-form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="form-help-text">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <small class="error-message" role="alert">
+                                {{ error }}
+                            </small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-primary auth-button">
+                Create Account
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="{% url 'login' %}">Login</a>
+        </p>
+
+        <a href="{% url 'home' %}" class="back-home">← Back to Home</a>
+
+    </section>
+</main>
+
+</body>
+</html>

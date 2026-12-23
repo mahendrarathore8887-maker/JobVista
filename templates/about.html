@@ -1,0 +1,118 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="site-body">
+
+<header class="navbar" role="banner">
+
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    {% include 'mobile_menu_button.html' %}
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}" class="active" aria-current="page">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+
+</header>
+
+{% include 'mobile_menu.html' %}
+
+<main class="about-main">
+
+    <section class="about-heading">
+        <h1>About JobVista</h1>
+        <p>Connecting Talent with Opportunities</p>
+    </section>
+
+    <section class="about-section">
+        <h2>Who We Are</h2>
+        <p>
+            JobVista is an online job portal designed to connect job seekers
+            with employers. Our platform helps candidates discover job
+            opportunities and helps recruiters find suitable talent.
+        </p>
+        <p>
+            We aim to make the job search and recruitment process simpler,
+            more accessible and more convenient.
+        </p>
+    </section>
+
+    <section class="about-grid" aria-label="Mission and Vision">
+
+        <article class="about-card">
+            <h2>Our Mission</h2>
+            <p>
+                To make job opportunities easier to discover and help
+                candidates and recruiters connect through a simple
+                and accessible platform.
+            </p>
+        </article>
+
+        <article class="about-card">
+            <h2>Our Vision</h2>
+            <p>
+                To build a user-friendly digital platform where job seekers
+                and employers can connect and grow professionally.
+            </p>
+        </article>
+
+    </section>
+
+    <section class="about-section">
+        <h2>What JobVista Offers</h2>
+
+        <ul>
+            <li>Job search and job listings.</li>
+            <li>Candidate profiles and resume management.</li>
+            <li>Recruiter job posting and application management.</li>
+            <li>Company profiles and company job listings.</li>
+            <li>Job filters based on location, experience and salary.</li>
+            <li>Career guidance and job search resources.</li>
+        </ul>
+    </section>
+
+    <section class="about-cta">
+        <h2>Start Your Journey with JobVista</h2>
+        <p>Explore opportunities and take the next step in your career.</p>
+        <a href="{% url 'job_list' %}" class="signup about-explore-button">
+            Explore Jobs
+        </a>
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

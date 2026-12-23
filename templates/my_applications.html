@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="site-body my-applications-body">
+
+<header class="navbar" role="banner">
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'my_applications' %}" class="active" aria-current="page">My Applications</a>
+        <a href="{% url 'candidate_profile' %}">My Profile</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="my-applications-page">
+    <div class="my-applications-container">
+
+        <div class="my-applications-header">
+            <h1>My Applications</h1>
+            <p>Track your job applications and their status.</p>
+
+            <div class="candidate-profile-action">
+                <a href="{% url 'candidate_profile' %}" class="apply-button">
+                    Complete Your Profile
+                </a>
+            </div>
+        </div>
+
+        {% if applications %}
+
+            <section class="my-applications-list" aria-label="Submitted Applications">
+                {% for application in applications %}
+                    <article class="my-application-card">
+
+                        <div class="my-application-info">
+
+                            {% if application.applied_job %}
+                                <h3>{{ application.applied_job.title }}</h3>
+
+                                <p>
+                                    <strong>Company:</strong>
+                                    {{ application.applied_job.company }}
+                                </p>
+
+                                <p>
+                                    <strong>Location:</strong>
+                                    {{ application.applied_job.location }}
+                                </p>
+{% else %}
+    <h3>Previously Applied Job</h3>
+
+    <p>
+        <strong>Original Job ID:</strong>
+        {{ application.legacy_job_id|default:"N/A" }}
+    </p>
+
+    <p class="text-muted">
+        The original job posting is no longer available.
+        Your application record is محفوظ.
+    </p>
+{% endif %}
+                            <p>
+                                <strong>Applicant:</strong>
+                                {{ application.full_name|default:"Candidate" }}
+                            </p>
+
+                            <p>
+                                <strong>Applied on:</strong>
+                                {{ application.applied_at|date:"d M Y"|default:"N/A" }}
+                            </p>
+
+                        </div>
+
+                        <div class="my-application-status">
+                            <span class="application-status-badge">
+                                {{ application.status|default:"Submitted" }}
+                            </span>
+                        </div>
+
+                    </article>
+                {% endfor %}
+            </section>
+
+        {% else %}
+
+            <div class="empty-applications">
+                <h2>No Applications Found</h2>
+                <p>You haven't applied for any jobs yet.</p>
+
+                <a href="{% url 'job_list' %}" class="apply-button">
+                    Explore Jobs
+                </a>
+
+                <a href="{% url 'candidate_profile' %}" class="apply-button">
+                    Complete Your Profile
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

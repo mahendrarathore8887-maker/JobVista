@@ -1,0 +1,82 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Submitted | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="site-body">
+
+<header class="navbar" role="banner">
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="success-container">
+
+    <section class="success-card" aria-label="Application Confirmation">
+
+        <div class="success-icon" aria-hidden="true">✓</div>
+
+        <h1>Application Submitted!</h1>
+
+        <p>
+            Thank you, {{ application.full_name|default:user.get_full_name|default:user.username|default:"Candidate" }}.
+            Your application has been received successfully.
+        </p>
+
+        <div class="success-details">
+            <p><strong>Position:</strong> {{ job.title|default:"N/A" }}</p>
+            <p><strong>Company:</strong> {{ job.company|default:"N/A" }}</p>
+            <p><strong>Email:</strong> {{ application.email|default:user.email|default:"N/A" }}</p>
+            <p><strong>Status:</strong> {{ application.status|default:"Submitted" }}</p>
+        </div>
+
+        <div class="success-actions">
+            <a href="{% url 'job_list' %}" class="apply-button">
+                Explore More Jobs
+            </a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_applications' %}" class="login">
+                    My Applications
+                </a>
+            {% endif %}
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,262 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobVista - Find Your Dream Job</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="site-body home-page">
+
+<header class="navbar" role="banner">
+
+    <a href="{% url 'home' %}" class="logo">
+        <span class="logo-icon" aria-hidden="true">▣</span> JobVista
+    </a>
+
+    {% include 'mobile_menu_button.html' %}
+
+    <!-- Desktop Navigation -->
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}" class="active" aria-current="page">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <!-- Desktop Actions -->
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'role_redirect' %}" class="login">
+                My Dashboard
+            </a>
+
+            <form method="POST"
+                  action="{% url 'logout' %}"
+                  class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+
+        {% endif %}
+    </div>
+
+</header>
+
+{% include 'mobile_menu.html' %}
+
+<main class="home-main">
+
+    <section class="hero" aria-label="Job Search Hero">
+
+        <div class="hero-content">
+
+            <span class="eyebrow">INDIA'S NO.1 JOB PORTAL</span>
+
+            <h1>
+                Find Your Dream Job
+                <span>Build a Better Career</span>
+            </h1>
+
+            <p>
+                Explore thousands of job opportunities from top companies
+                and take the next step in your career.
+            </p>
+
+            <form class="search-box"
+                  action="{% url 'job_list' %}"
+                  method="get"
+                  role="search">
+
+                <label for="hero-search" class="sr-only">Search jobs</label>
+
+                <input type="text"
+                       id="hero-search"
+                       name="q"
+                       placeholder="Search job title, skills or company...">
+
+                <button type="submit">⌕ Search</button>
+
+            </form>
+
+            <div class="popular">
+
+                <strong>Popular Searches:</strong>
+
+                <a href="{% url 'job_list' %}?q=Python">Python</a>
+
+                <a href="{% url 'job_list' %}?q=Data+Analyst">Data Analyst</a>
+
+                <a href="{% url 'job_list' %}?q=Software+Developer">
+                    Software Developer
+                </a>
+
+                <a href="{% url 'job_list' %}?q=Work+From+Home">
+                    Work From Home
+                </a>
+
+                <a href="{% url 'job_list' %}?q=Marketing">Marketing</a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="visual-glow" aria-hidden="true"></div>
+
+            <div class="building building-one" aria-hidden="true"></div>
+
+            <div class="building building-two" aria-hidden="true"></div>
+
+            <div class="building building-three" aria-hidden="true"></div>
+
+            <img
+                src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=85"
+                alt="Professional career woman"
+                class="hero-person">
+
+            <div class="floating-card">
+
+                <span class="floating-icon" aria-hidden="true">✓</span>
+
+                <div>
+                    <strong>Career Opportunities</strong>
+                    <small>Find your perfect job</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="stats" aria-label="Platform Statistics">
+
+        <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">▣</span>
+            <div>
+                <h2>50K+</h2>
+                <p>Active Jobs</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">▦</span>
+            <div>
+                <h2>10K+</h2>
+                <p>Top Companies</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true">♟</span>
+            <div>
+                <h2>5M+</h2>
+                <p>Job Seekers</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon star" aria-hidden="true">★</span>
+            <div>
+                <h2>4.8/5</h2>
+                <p>User Rating</p>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="categories" aria-label="Job Categories">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="section-label">CAREER OPPORTUNITIES</span>
+                <h2>Explore Job Categories</h2>
+                <p>Find opportunities that match your skills and interests.</p>
+            </div>
+
+            <a href="{% url 'job_list' %}" class="view-all">
+                View All Jobs →
+            </a>
+
+        </div>
+
+        <div class="category-grid">
+
+            <a href="{% url 'job_list' %}?category=Technology"
+               class="category-card">
+                <span aria-hidden="true">💻</span>
+                <h3>Technology</h3>
+                <p>Explore tech careers</p>
+            </a>
+
+            <a href="{% url 'job_list' %}?category=Marketing"
+               class="category-card">
+                <span aria-hidden="true">📈</span>
+                <h3>Marketing</h3>
+                <p>Grow your creativity</p>
+            </a>
+
+            <a href="{% url 'job_list' %}?category=Finance"
+               class="category-card">
+                <span aria-hidden="true">💰</span>
+                <h3>Finance</h3>
+                <p>Build your future</p>
+            </a>
+
+            <a href="{% url 'job_list' %}?category=Design"
+               class="category-card">
+                <span aria-hidden="true">🎨</span>
+                <h3>Design</h3>
+                <p>Show your talent</p>
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <p>Find your dream job. Build your future.</p>
+
+    <nav class="footer-nav" aria-label="Footer Navigation">
+
+        <a href="{% url 'home' %}">Home</a>
+
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+
+        <a href="{% url 'company_list' %}">Companies</a>
+
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+
+        <a href="{% url 'about' %}">About Us</a>
+
+        <a href="{% url 'contact' %}">Contact Us</a>
+
+    </nav>
+
+    <small>© 2026 JobVista. All rights reserved.</small>
+
+</footer>
+
+</body>
+</html>

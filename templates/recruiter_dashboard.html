@@ -1,0 +1,299 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="site-body recruiter-dashboard-body">
+
+<header class="navbar" role="banner">
+
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    {% include 'mobile_menu_button.html' %}
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a class="active" href="{% url 'recruiter_dashboard' %}" aria-current="page">Dashboard</a>
+        <a href="{% url 'recruiter_applications' %}">Applications</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'company_profile' %}">Company Profile</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="{% url 'post_job' %}" class="signup">+ Post a Job</a>
+
+        {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="login logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+        {% endif %}
+    </div>
+
+</header>
+
+{% include 'mobile_menu.html' %}
+
+<main class="recruiter-dashboard recruiter-dashboard-page">
+
+    <div class="dashboard-heading recruiter-dashboard-heading">
+        <div>
+            <h1>Recruiter Dashboard</h1>
+            <p>Manage your job postings and find the right candidates.</p>
+        </div>
+
+        <a href="{% url 'post_job' %}" class="apply-button">
+            + Post a New Job
+        </a>
+    </div>
+
+    {% if messages %}
+        <div class="form-messages" role="status">
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Company Management -->
+    <section class="my-jobs-section company-management-section" aria-label="Company Management">
+        <div class="dashboard-heading company-management-heading">
+            <div>
+                <h2>Company Management</h2>
+                <p>Manage your company information and company visibility.</p>
+            </div>
+        </div>
+
+        <div class="recruiter-job-card company-management-card">
+            <div class="company-management-content">
+                <h3>Company Profile</h3>
+                <p>Create or update your company details, logo, website and description.</p>
+
+                <div class="company-management-actions">
+                    <a href="{% url 'company_profile' %}" class="apply-button">
+                        Manage Company Profile
+                    </a>
+
+                    <a href="{% url 'company_list' %}" class="apply-button">
+                        View Companies
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Statistics -->
+    <section class="dashboard-stats" aria-label="Dashboard Statistics">
+
+        <div class="stat-card">
+            <h3>{{ my_jobs|length|default:0 }}</h3>
+            <p>Total Jobs Posted</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ total_applications|default:0 }}</h3>
+            <p>Total Applications</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ pending_applications|default:0 }}</h3>
+            <p>Pending</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ shortlisted_applications|default:0 }}</h3>
+            <p>Shortlisted</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ selected_applications|default:0 }}</h3>
+            <p>Selected</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ rejected_applications|default:0 }}</h3>
+            <p>Rejected</p>
+        </div>
+
+    </section>
+
+    <!-- Job Performance Analytics -->
+    <section class="job-analytics-section" aria-label="Job Performance Analytics">
+
+        <div class="dashboard-heading">
+            <div>
+                <h2>Job Performance Analytics</h2>
+                <p>Understand how your job postings are performing.</p>
+            </div>
+        </div>
+
+        <div class="job-analytics-grid">
+
+            <div class="job-analytics-card">
+                <span>Total Job Views</span>
+                <h3>{{ total_views|default:0 }}</h3>
+                <p>Total views across your job postings</p>
+            </div>
+
+            <div class="job-analytics-card">
+                <span>Total Applications</span>
+                <h3>{{ total_applications|default:0 }}</h3>
+                <p>Applications received on your jobs</p>
+            </div>
+
+            <div class="job-analytics-card">
+                <span>Overall Conversion Rate</span>
+                <h3>{{ overall_conversion_rate|default:0 }}%</h3>
+                <p>Applications compared with job views</p>
+            </div>
+
+            <div class="job-analytics-card">
+                <span>Most Viewed Job</span>
+
+                {% if most_viewed_job %}
+                    <h3>{{ most_viewed_job.views_count }}</h3>
+                    <p>{{ most_viewed_job.title }}</p>
+                {% else %}
+                    <h3>0</h3>
+                    <p>No job views available</p>
+                {% endif %}
+            </div>
+
+            <div class="job-analytics-card">
+                <span>Most Applied Job</span>
+
+                {% if most_applied_job %}
+                    <h3>{{ most_applied_job.application_count }}</h3>
+                    <p>{{ most_applied_job.title }}</p>
+                {% else %}
+                    <h3>0</h3>
+                    <p>No applications available</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- My Jobs -->
+    <section class="my-jobs-section recruiter-my-jobs-section" aria-label="My Job Postings">
+
+        <div class="dashboard-heading my-jobs-heading">
+            <h2>My Job Postings</h2>
+
+            <a href="{% url 'recruiter_applications' %}" class="apply-button">
+                View Applications →
+            </a>
+        </div>
+
+        {% if my_jobs %}
+
+            {% for job in my_jobs %}
+
+                <article class="recruiter-job-card recruiter-posted-job-card">
+
+                    <div class="recruiter-job-details">
+                        <h3>{{ job.title }}</h3>
+
+                        <p>{{ job.company }} · {{ job.location }}</p>
+
+                        <p>{{ job.salary }} | {{ job.experience }}</p>
+
+                        <!-- Job Performance -->
+                        <div class="job-performance-info">
+
+                            <p>
+                                <strong>Applicants:</strong>
+                                {{ job.application_count|default:0 }}
+                            </p>
+
+                            <p>
+                                <strong>Job Views:</strong>
+                                {{ job.views_count|default:0 }}
+                            </p>
+
+                            <p>
+                                <strong>Conversion Rate:</strong>
+                                {{ job.conversion_rate|default:0 }}%
+                            </p>
+
+                        </div>
+
+                        <div class="recruiter-job-actions">
+                            <a href="{% url 'edit_job' job.id %}" class="apply-button">
+                                Edit Job
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'delete_job' job.id %}"
+                                  class="delete-job-form"
+                                  onsubmit="return confirm('Are you sure you want to delete this job?');">
+                                {% csrf_token %}
+
+                                <button type="submit" class="delete-job-button">
+                                    Delete Job
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{% url 'toggle_job_status' job.id %}"
+                                  class="toggle-job-form">
+                                {% csrf_token %}
+
+                                <button type="submit" class="toggle-job-button">
+                                    {% if job.is_active %}
+                                        Deactivate Job
+                                    {% else %}
+                                        Activate Job
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <span class="job-status {% if job.is_active %}active-job-status{% else %}inactive-job-status{% endif %}">
+                        {% if job.is_active %}
+                            Active
+                        {% else %}
+                            Inactive
+                        {% endif %}
+                    </span>
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-jobs recruiter-empty-jobs">
+                <h3>No jobs posted yet</h3>
+                <p>Start by creating your first job posting.</p>
+
+                <a href="{% url 'post_job' %}" class="apply-button">
+                    Post Your First Job
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

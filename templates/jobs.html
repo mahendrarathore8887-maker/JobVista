@@ -1,0 +1,649 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Jobs | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="jobs-page site-body">
+
+<header class="navbar" role="banner">
+
+    <a href="{% url 'home' %}" class="logo">
+        <span class="logo-icon" aria-hidden="true">▣</span> JobVista
+    </a>
+
+    <!-- Mobile Hamburger -->
+    <button type="button"
+            class="home-menu-toggle"
+            id="homeMenuToggle"
+            aria-label="Open navigation menu"
+            aria-controls="homeMobileDrawer"
+            aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Desktop Navigation -->
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}" class="active" aria-current="page">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+
+        {% if user.is_authenticated and user.candidateprofile %}
+            <a href="{% url 'saved_jobs' %}" class="saved-jobs-nav">Saved Jobs</a>
+        {% endif %}
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">Logout</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+
+</header>
+
+
+<!-- Homepage-style Mobile Sidebar -->
+<div class="home-drawer-overlay" id="homeDrawerOverlay" hidden></div>
+
+<aside class="home-mobile-drawer"
+       id="homeMobileDrawer"
+       aria-label="Mobile Navigation"
+       aria-hidden="true"
+       inert>
+
+    <div class="home-drawer-header">
+
+        <a href="{% url 'home' %}" class="logo">
+            <span class="logo-icon" aria-hidden="true">▣</span> JobVista
+        </a>
+
+        <button type="button"
+                class="home-drawer-close"
+                id="homeDrawerClose"
+                aria-label="Close navigation menu">
+            &times;
+        </button>
+
+    </div>
+
+    <nav class="home-drawer-links" aria-label="Mobile Navigation Links">
+
+        <a href="{% url 'home' %}">
+            <span aria-hidden="true">⌂</span> Home
+        </a>
+
+        <a href="{% url 'job_list' %}" class="active" aria-current="page">
+            <span aria-hidden="true">▤</span> Find Jobs
+        </a>
+
+        <a href="{% url 'company_list' %}">
+            <span aria-hidden="true">▦</span> Companies
+        </a>
+
+        <a href="{% url 'career_advice' %}">
+            <span aria-hidden="true">✎</span> Career Advice
+        </a>
+
+        <a href="{% url 'about' %}">
+            <span aria-hidden="true">ⓘ</span> About
+        </a>
+
+        <a href="{% url 'contact' %}">
+            <span aria-hidden="true">✉</span> Contact
+        </a>
+
+        {% if user.is_authenticated and user.candidateprofile %}
+            <a href="{% url 'saved_jobs' %}">
+                <span aria-hidden="true">♥</span> Saved Jobs
+            </a>
+        {% endif %}
+
+    </nav>
+
+    <div class="home-drawer-actions">
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'role_redirect' %}" class="login">
+                My Dashboard
+            </a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+
+        {% endif %}
+
+    </div>
+
+</aside>
+
+
+<main class="jobs-layout">
+
+    <aside class="filters" id="jobFilters" aria-label="Job Filters" aria-hidden="false">
+
+        <div class="filter-heading">
+            <h2>Filters</h2>
+            <a href="{% url 'job_list' %}">Clear All</a>
+
+            <button type="button"
+                    class="mobile-filter-close"
+                    id="closeFilters"
+                    aria-label="Close filters">
+                &times;
+            </button>
+        </div>
+
+        <form method="get" action="{% url 'job_list' %}">
+
+            <input type="hidden" name="q" value="{{ q|default:'' }}">
+            <input type="hidden" name="category" value="{{ category|default:'' }}">
+
+            <div class="filter-group">
+                <label for="filter-location">Location</label>
+                <select name="location" id="filter-location">
+                    <option value="">All Locations</option>
+                    <option value="Indore" {% if location == "Indore" %}selected{% endif %}>Indore</option>
+                    <option value="Bhopal" {% if location == "Bhopal" %}selected{% endif %}>Bhopal</option>
+                    <option value="Delhi" {% if location == "Delhi" %}selected{% endif %}>Delhi</option>
+                    <option value="Bangalore" {% if location == "Bangalore" %}selected{% endif %}>Bangalore</option>
+                    <option value="Mumbai" {% if location == "Mumbai" %}selected{% endif %}>Mumbai</option>
+                    <option value="Hyderabad" {% if location == "Hyderabad" %}selected{% endif %}>Hyderabad</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filter-experience">Experience Level</label>
+                <select name="experience" id="filter-experience">
+                    <option value="">All Experience Levels</option>
+                    <option value="Fresher" {% if experience == "Fresher" %}selected{% endif %}>Fresher</option>
+                    <option value="1–3 Years" {% if experience == "1–3 Years" %}selected{% endif %}>1–3 Years</option>
+                    <option value="3-5 Years" {% if experience == "3-5 Years" %}selected{% endif %}>3–5 Years</option>
+                    <option value="5+ Years" {% if experience == "5+ Years" %}selected{% endif %}>5+ Years</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filter-job-type">Job Type</label>
+                <select name="job_type" id="filter-job-type">
+                    <option value="">All Job Types</option>
+                    <option value="Full Time" {% if job_type == "Full Time" %}selected{% endif %}>Full Time</option>
+                    <option value="Part Time" {% if job_type == "Part Time" %}selected{% endif %}>Part Time</option>
+                    <option value="Internship" {% if job_type == "Internship" %}selected{% endif %}>Internship</option>
+                    <option value="Contract" {% if job_type == "Contract" %}selected{% endif %}>Contract</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filter-work-mode">Work Mode</label>
+                <select name="work_mode" id="filter-work-mode">
+                    <option value="">All Work Modes</option>
+                    <option value="Remote" {% if work_mode == "Remote" %}selected{% endif %}>Work From Home</option>
+                    <option value="On-site" {% if work_mode == "On-site" %}selected{% endif %}>Office</option>
+                    <option value="Hybrid" {% if work_mode == "Hybrid" %}selected{% endif %}>Hybrid</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filter-salary">Monthly Salary</label>
+                <select name="salary_range" id="filter-salary">
+                    <option value="">All Salary Ranges</option>
+                    <option value="below_15000" {% if salary_range == "below_15000" %}selected{% endif %}>Up to ₹15,000</option>
+                    <option value="15001_25000" {% if salary_range == "15001_25000" %}selected{% endif %}>₹15,001 – ₹25,000</option>
+                    <option value="25001_40000" {% if salary_range == "25001_40000" %}selected{% endif %}>₹25,001 – ₹40,000</option>
+                    <option value="40001_60000" {% if salary_range == "40001_60000" %}selected{% endif %}>₹40,001 – ₹60,000</option>
+                    <option value="above_60000" {% if salary_range == "above_60000" %}selected{% endif %}>Above ₹60,000</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filter-sort">Sort By</label>
+                <select name="sort" id="filter-sort">
+                    <option value="latest" {% if sort == "latest" or not sort %}selected{% endif %}>Latest Jobs</option>
+                    <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest Jobs</option>
+                </select>
+            </div>
+
+            <button type="submit" class="filter-button">Apply Filters</button>
+
+        </form>
+
+    </aside>
+
+    <div class="mobile-filter-overlay" id="filterOverlay"></div>
+
+    <section class="job-results" aria-label="Job Listings">
+
+        <div class="mobile-filter-toolbar">
+            <button type="button"
+                    class="mobile-filter-open"
+                    id="openFilters"
+                    aria-controls="jobFilters"
+                    aria-expanded="false">
+                ☰ Filters
+            </button>
+        </div>
+
+        <div class="jobs-header">
+            <div>
+                <span>FIND JOBS</span>
+                <h1>Explore the Best Jobs</h1>
+                <p>Discover opportunities from leading companies</p>
+            </div>
+            <small>Home › Find Jobs</small>
+        </div>
+
+        <form class="job-search"
+              method="get"
+              action="{% url 'job_list' %}"
+              role="search">
+
+            <label for="jobs-search-input" class="sr-only">Search jobs</label>
+
+            <input type="text"
+                   id="jobs-search-input"
+                   name="q"
+                   value="{{ q|default:'' }}"
+                   placeholder="Search jobs, skills or companies...">
+
+            <input type="hidden" name="location" value="{{ location|default:'' }}">
+            <input type="hidden" name="experience" value="{{ experience|default:'' }}">
+            <input type="hidden" name="job_type" value="{{ job_type|default:'' }}">
+            <input type="hidden" name="work_mode" value="{{ work_mode|default:'' }}">
+            <input type="hidden" name="salary_range" value="{{ salary_range|default:'' }}">
+            <input type="hidden" name="sort" value="{{ sort|default:'' }}">
+            <input type="hidden" name="category" value="{{ category|default:'' }}">
+
+            <button type="submit" aria-label="Search">⌕</button>
+        </form>
+
+        {% if location or experience or job_type or work_mode or salary_range %}
+        <div class="active-filters">
+
+            <div class="active-filters-heading">
+                <strong>Active Filters</strong>
+                <a href="{% url 'job_list' %}?q={{ q|urlencode }}&category={{ category|urlencode }}">
+                    Clear All
+                </a>
+            </div>
+
+            <div class="active-filter-tags">
+
+                {% if location %}
+                <form method="get" action="{% url 'job_list' %}">
+                    <input type="hidden" name="q" value="{{ q|default:'' }}">
+                    <input type="hidden" name="category" value="{{ category|default:'' }}">
+                    <input type="hidden" name="experience" value="{{ experience|default:'' }}">
+                    <input type="hidden" name="job_type" value="{{ job_type|default:'' }}">
+                    <input type="hidden" name="work_mode" value="{{ work_mode|default:'' }}">
+                    <input type="hidden" name="salary_range" value="{{ salary_range|default:'' }}">
+                    <input type="hidden" name="sort" value="{{ sort|default:'' }}">
+                    <button type="submit" class="active-filter-tag">
+                        {{ location }} <span aria-hidden="true">×</span>
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if experience %}
+                <form method="get" action="{% url 'job_list' %}">
+                    <input type="hidden" name="q" value="{{ q|default:'' }}">
+                    <input type="hidden" name="category" value="{{ category|default:'' }}">
+                    <input type="hidden" name="location" value="{{ location|default:'' }}">
+                    <input type="hidden" name="job_type" value="{{ job_type|default:'' }}">
+                    <input type="hidden" name="work_mode" value="{{ work_mode|default:'' }}">
+                    <input type="hidden" name="salary_range" value="{{ salary_range|default:'' }}">
+                    <input type="hidden" name="sort" value="{{ sort|default:'' }}">
+                    <button type="submit" class="active-filter-tag">
+                        {{ experience }} <span aria-hidden="true">×</span>
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if job_type %}
+                <form method="get" action="{% url 'job_list' %}">
+                    <input type="hidden" name="q" value="{{ q|default:'' }}">
+                    <input type="hidden" name="category" value="{{ category|default:'' }}">
+                    <input type="hidden" name="location" value="{{ location|default:'' }}">
+                    <input type="hidden" name="experience" value="{{ experience|default:'' }}">
+                    <input type="hidden" name="work_mode" value="{{ work_mode|default:'' }}">
+                    <input type="hidden" name="salary_range" value="{{ salary_range|default:'' }}">
+                    <input type="hidden" name="sort" value="{{ sort|default:'' }}">
+                    <button type="submit" class="active-filter-tag">
+                        {{ job_type }} <span aria-hidden="true">×</span>
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if work_mode %}
+                <form method="get" action="{% url 'job_list' %}">
+                    <input type="hidden" name="q" value="{{ q|default:'' }}">
+                    <input type="hidden" name="category" value="{{ category|default:'' }}">
+                    <input type="hidden" name="location" value="{{ location|default:'' }}">
+                    <input type="hidden" name="experience" value="{{ experience|default:'' }}">
+                    <input type="hidden" name="job_type" value="{{ job_type|default:'' }}">
+                    <input type="hidden" name="salary_range" value="{{ salary_range|default:'' }}">
+                    <input type="hidden" name="sort" value="{{ sort|default:'' }}">
+                    <button type="submit" class="active-filter-tag">
+                        {{ work_mode }} <span aria-hidden="true">×</span>
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if salary_range %}
+                <form method="get" action="{% url 'job_list' %}">
+                    <input type="hidden" name="q" value="{{ q|default:'' }}">
+                    <input type="hidden" name="category" value="{{ category|default:'' }}">
+                    <input type="hidden" name="location" value="{{ location|default:'' }}">
+                    <input type="hidden" name="experience" value="{{ experience|default:'' }}">
+                    <input type="hidden" name="job_type" value="{{ job_type|default:'' }}">
+                    <input type="hidden" name="work_mode" value="{{ work_mode|default:'' }}">
+                    <input type="hidden" name="sort" value="{{ sort|default:'' }}">
+                    <button type="submit" class="active-filter-tag">
+                        Salary: {{ salary_range }} <span aria-hidden="true">×</span>
+                    </button>
+                </form>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="results-count">
+            <strong>{{ page_obj.paginator.count }} Jobs Found</strong>
+            <span>Latest opportunities</span>
+        </div>
+
+        <div class="job-list">
+
+            {% for job in jobs %}
+
+            <article class="job-card">
+
+                <div class="company-logo" aria-hidden="true">
+                    {{ job.company|slice:":1"|upper }}
+                </div>
+
+                <div class="job-info">
+
+                    <a href="{% url 'job_detail' job.id %}" class="job-title-link">
+                        {{ job.title }}
+                    </a>
+
+                    <p>{{ job.company }} · {{ job.location }}</p>
+
+                    <div class="job-posted-date">
+                        <span aria-hidden="true">🕒</span>
+                        Posted {{ job.created_at|timesince }} ago
+
+                        <span class="job-posted-actual-date">
+                            ({{ job.created_at|date:"d M Y" }})
+                        </span>
+                    </div>
+
+                    <div class="job-deadline-info">
+                        {% if job.application_deadline %}
+                            <span aria-hidden="true">📅</span>
+                            <strong>Last Date:</strong>
+                            {{ job.application_deadline|date:"d M Y" }}
+                        {% else %}
+                            <span aria-hidden="true">📅</span>
+                            <strong>Last Date:</strong>
+                            Not specified
+                        {% endif %}
+                    </div>
+
+                    <div class="job-application-status">
+                        {% if job.is_application_open %}
+                            <span class="application-open">Application Open</span>
+                        {% else %}
+                            <span class="application-closed">Application Closed</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="job-tags">
+                        {% if job.job_type %}<span>{{ job.job_type }}</span>{% endif %}
+                        {% if job.work_mode %}<span>{{ job.work_mode }}</span>{% endif %}
+                        {% if job.experience %}<span>{{ job.experience }}</span>{% endif %}
+                    </div>
+
+                </div>
+
+                <div class="job-action">
+
+                    <strong>₹{{ job.salary }} / month</strong>
+
+                    {% if user.is_authenticated and user.candidateprofile %}
+                        {% if job.is_application_open %}
+                            <a href="{% url 'apply_job' job.id %}" class="apply-button">
+                                Apply Now →
+                            </a>
+                        {% else %}
+                            <span class="application-closed">Application Closed</span>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                        {% if user.candidateprofile %}
+                            <form method="post"
+                                  action="{% url 'toggle_saved_job' job.id %}"
+                                  class="save-job-form">
+
+                                {% csrf_token %}
+
+                                {% if job.id in saved_job_ids %}
+                                    <button type="submit" class="save-job-button saved">
+                                        ♥ Saved
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="save-job-button">
+                                        ♡ Save Job
+                                    </button>
+                                {% endif %}
+
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}" class="save-job-button save-job-login-link">
+                            ♡ Save Job
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+            {% empty %}
+
+            <div class="empty-jobs">
+                <h2>No Jobs Found</h2>
+                <p>Try changing your search or filters.</p>
+                <a href="{% url 'job_list' %}">View All Jobs</a>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+
+        <div class="pagination-info">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </div>
+
+        <form method="get"
+              action="{% url 'job_list' %}"
+              class="pagination"
+              aria-label="Pagination">
+
+            <input type="hidden" name="q" value="{{ q|default:'' }}">
+            <input type="hidden" name="location" value="{{ location|default:'' }}">
+            <input type="hidden" name="experience" value="{{ experience|default:'' }}">
+            <input type="hidden" name="job_type" value="{{ job_type|default:'' }}">
+            <input type="hidden" name="work_mode" value="{{ work_mode|default:'' }}">
+            <input type="hidden" name="salary_range" value="{{ salary_range|default:'' }}">
+            <input type="hidden" name="sort" value="{{ sort|default:'' }}">
+            <input type="hidden" name="category" value="{{ category|default:'' }}">
+
+            {% if page_obj.has_previous %}
+                <button type="submit" name="page" value="{{ page_obj.previous_page_number }}">
+                    ← Previous
+                </button>
+            {% else %}
+                <button type="button" disabled>← Previous</button>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <button type="button" class="active" aria-current="page" disabled>
+                        {{ num }}
+                    </button>
+                {% else %}
+                    <button type="submit" name="page" value="{{ num }}">
+                        {{ num }}
+                    </button>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <button type="submit" name="page" value="{{ page_obj.next_page_number }}">
+                    Next →
+                </button>
+            {% else %}
+                <button type="button" disabled>Next →</button>
+            {% endif %}
+
+        </form>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* Homepage-style Mobile Navigation */
+    const menuToggle = document.getElementById("homeMenuToggle");
+    const drawer = document.getElementById("homeMobileDrawer");
+    const drawerOverlay = document.getElementById("homeDrawerOverlay");
+    const drawerClose = document.getElementById("homeDrawerClose");
+
+    if (menuToggle && drawer && drawerOverlay && drawerClose) {
+
+        function openMenu() {
+            drawerOverlay.hidden = false;
+
+            drawer.classList.add("is-open");
+            drawer.setAttribute("aria-hidden", "false");
+            drawer.removeAttribute("inert");
+
+            menuToggle.setAttribute("aria-expanded", "true");
+            document.body.classList.add("home-menu-open");
+        }
+
+        function closeMenu() {
+            drawer.classList.remove("is-open");
+            drawer.setAttribute("aria-hidden", "true");
+            drawer.setAttribute("inert", "");
+
+            drawerOverlay.hidden = true;
+
+            menuToggle.setAttribute("aria-expanded", "false");
+            document.body.classList.remove("home-menu-open");
+        }
+
+        menuToggle.addEventListener("click", openMenu);
+        drawerClose.addEventListener("click", closeMenu);
+        drawerOverlay.addEventListener("click", closeMenu);
+
+        drawer.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", closeMenu);
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && drawer.classList.contains("is-open")) {
+                closeMenu();
+                menuToggle.focus();
+            }
+        });
+    }
+
+
+    /* Existing Find Jobs Filter Drawer */
+    const filters = document.getElementById("jobFilters");
+    const openButton = document.getElementById("openFilters");
+    const closeButton = document.getElementById("closeFilters");
+    const filterOverlay = document.getElementById("filterOverlay");
+
+    if (!filters || !openButton || !closeButton || !filterOverlay) return;
+
+    function openFilters() {
+        filters.classList.add("is-open");
+        filterOverlay.classList.add("is-visible");
+        document.body.classList.add("filters-open");
+
+        filters.setAttribute("aria-hidden", "false");
+        openButton.setAttribute("aria-expanded", "true");
+
+        closeButton.focus();
+    }
+
+    function closeFilters() {
+        filters.classList.remove("is-open");
+        filterOverlay.classList.remove("is-visible");
+        document.body.classList.remove("filters-open");
+
+        filters.setAttribute("aria-hidden", "true");
+        openButton.setAttribute("aria-expanded", "false");
+    }
+
+    openButton.addEventListener("click", openFilters);
+    closeButton.addEventListener("click", closeFilters);
+    filterOverlay.addEventListener("click", closeFilters);
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && filters.classList.contains("is-open")) {
+            closeFilters();
+            openButton.focus();
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

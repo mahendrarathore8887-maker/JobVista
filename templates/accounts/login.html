@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="site-body login-page">
+
+<main class="auth-container login-container">
+    <section class="auth-card login-card" aria-label="Login Form">
+
+        <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+        <h1>Welcome Back</h1>
+        <p>Login to continue to JobVista.</p>
+
+        {% if messages %}
+            <div class="form-messages" role="status">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if error %}
+            <div class="error-message" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" class="login-form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    autocomplete="username"
+                    placeholder="Enter your username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="current-password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-primary auth-button">
+                Login
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account?
+            <a href="{% url 'signup' %}">Create Account</a>
+        </p>
+
+        <a href="{% url 'home' %}" class="back-home">← Back to Home</a>
+
+    </section>
+</main>
+
+</body>
+</html>

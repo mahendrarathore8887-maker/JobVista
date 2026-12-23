@@ -1,0 +1,109 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="site-body">
+
+<header class="navbar" role="banner">
+
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    {% include 'mobile_menu_button.html' %}
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}" class="active" aria-current="page">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+
+</header>
+
+{% include 'mobile_menu.html' %}
+
+<main class="contact-main">
+
+    <section class="contact-heading">
+        <h1>Contact JobVista</h1>
+        <p>We're here to help. Reach out to us for questions or support.</p>
+    </section>
+
+    <section class="contact-grid" aria-label="Contact Details and Quick Links">
+
+        <article class="contact-card">
+            <h2>Contact Information</h2>
+
+            <p>
+                Have a question about jobs, applications or your account?
+                You can reach out to the JobVista support team.
+            </p>
+
+            <p><strong>Platform:</strong> JobVista</p>
+
+            <p>
+                <strong>Support:</strong>
+                Contact support for assistance with the platform.
+            </p>
+
+            <p>
+                <strong>Website:</strong>
+                <a href="{% url 'home' %}">JobVista</a>
+            </p>
+        </article>
+
+        <article class="contact-card">
+            <h2>Quick Links</h2>
+
+            <ul class="contact-quick-links">
+                <li><a href="{% url 'job_list' %}">Find Jobs</a></li>
+                <li><a href="{% url 'company_list' %}">Explore Companies</a></li>
+                <li><a href="{% url 'career_advice' %}">Career Advice</a></li>
+                <li><a href="{% url 'about' %}">About JobVista</a></li>
+                <li><a href="{% url 'signup' %}">Create Account</a></li>
+                <li><a href="{% url 'login' %}">Login</a></li>
+            </ul>
+        </article>
+
+    </section>
+
+    <section class="contact-cta">
+        <h2>Looking for a Job?</h2>
+        <p>Explore available opportunities on JobVista.</p>
+        <a href="{% url 'job_list' %}" class="signup contact-browse-button">
+            Browse Jobs
+        </a>
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a Job | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="site-body post-job-body">
+
+<header class="navbar" role="banner">
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'recruiter_dashboard' %}">Dashboard</a>
+    </nav>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'role_redirect' %}" class="login">My Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="recruiter-dashboard post-job-page">
+
+    <div class="dashboard-heading">
+        <div>
+            <h1>Post a New Job</h1>
+            <p>Share your job opportunity with talented candidates.</p>
+        </div>
+    </div>
+
+    <section class="post-job-card" aria-label="Post a Job Form">
+
+        <form method="POST" class="post-job-form" novalidate>
+            {% csrf_token %}
+
+            {% if messages %}
+                <div class="form-messages" role="status">
+                    {% for message in messages %}
+                        <p class="message {{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if company %}
+                <div class="form-group company-name-display">
+                    <label>Registered Company</label>
+                    <div class="company-name-value">
+                        {{ company.company_name }}
+                    </div>
+                    <small>
+                        This job will be published under your approved company profile.
+                    </small>
+                </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="job-form-grid">
+
+                {% for field in form %}
+                    <div class="form-group">
+
+                        <label for="{{ field.id_for_label }}">
+                            {% if field.name == "application_deadline" %}
+                                Last Date to Apply
+                            {% else %}
+                                {{ field.label }}
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.name == "application_deadline" %}
+                            <small>
+                                Select the final date on which candidates can apply.
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p class="field-error" role="alert">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+
+                        {% if field.help_text and field.name != "application_deadline" %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="apply-button">
+                    Publish Job →
+                </button>
+
+                <a href="{% url 'recruiter_dashboard' %}" class="cancel-link">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

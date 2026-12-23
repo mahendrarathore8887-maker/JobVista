@@ -1,0 +1,137 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Companies | JobVista</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="site-body company-list-body">
+
+<header class="navbar" role="banner">
+
+    <a href="{% url 'home' %}" class="logo">▣ JobVista</a>
+
+    {% include 'mobile_menu_button.html' %}
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'job_list' %}">Find Jobs</a>
+        <a href="{% url 'company_list' %}" class="active" aria-current="page">Companies</a>
+        <a href="{% url 'career_advice' %}">Career Advice</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'role_redirect' %}" class="login">
+                My Dashboard
+            </a>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="signup logout-button">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="login">Login</a>
+            <a href="{% url 'signup' %}" class="signup">Sign Up</a>
+
+        {% endif %}
+
+    </div>
+
+</header>
+
+{% include 'mobile_menu.html' %}
+
+<main class="candidate-profile-container company-list-container">
+
+    <div class="candidate-profile-header company-list-header">
+        <div>
+            <h1>Explore Companies</h1>
+            <p>Discover companies and explore their career opportunities.</p>
+        </div>
+
+        {% if user.is_authenticated %}
+            {% if user.role == 'recruiter' %}
+                <a href="{% url 'company_profile' %}" class="btn-primary">
+                    Manage Company
+                </a>
+            {% else %}
+                {% for user_role in user.user_roles.all %}
+                    {% if user_role.role == "Recruiter" %}
+                        <a href="{% url 'company_profile' %}" class="btn-primary">
+                            Manage Company
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <section class="company-list-grid" aria-label="Companies Directory">
+
+        {% for company in companies %}
+
+            <article class="candidate-profile-card company-list-card">
+
+                {% if company.logo %}
+                    <img src="{{ company.logo.url }}"
+                         alt="{{ company.company_name }}"
+                         class="company-list-logo">
+                {% else %}
+                    <div class="company-list-placeholder" aria-hidden="true">
+                        {{ company.company_name|first|upper|default:"C" }}
+                    </div>
+                {% endif %}
+
+                <h2>{{ company.company_name }}</h2>
+
+                {% if company.tagline %}
+                    <p>{{ company.tagline }}</p>
+                {% endif %}
+
+                {% if company.industry %}
+                    <p><strong>Industry:</strong> {{ company.industry }}</p>
+                {% endif %}
+
+                {% if company.location %}
+                    <p><strong>Location:</strong> {{ company.location }}</p>
+                {% endif %}
+
+                <a href="{% url 'company_detail' company.id %}"
+                   class="btn-primary">
+                    View Company
+                </a>
+
+            </article>
+
+        {% empty %}
+
+            <div class="candidate-profile-card company-list-empty">
+                <h2>No companies available</h2>
+                <p>Companies will appear here once recruiters create their profiles.</p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <p>© 2026 JobVista. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
