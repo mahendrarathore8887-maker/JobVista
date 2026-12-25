@@ -1,6 +1,7 @@
 
 from django.conf import settings
 from django.db import models
+from cloudinary_storage.storage import MediaCloudinaryStorage
 
 
 class CompanyProfile(models.Model):
@@ -55,13 +56,16 @@ class CompanyProfile(models.Model):
         blank=True
     )
 
+    # Public company logo stored on Cloudinary
     logo = models.ImageField(
+        storage=MediaCloudinaryStorage(),
         upload_to="company_logos/",
         blank=True,
         null=True
     )
 
-    # Company Verification Details
+    # Private company verification document.
+    # Existing default storage is preserved.
     registered_address = models.TextField(
         blank=True
     )

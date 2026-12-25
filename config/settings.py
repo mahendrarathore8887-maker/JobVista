@@ -76,6 +76,7 @@ INSTALLED_APPS = [
     'companies',
     'jobs',
     'dashboard',
+    'cloudinary_storage',
 ]
 
 
